@@ -1,0 +1,55 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self' file:; form-action 'none'">
+<title>অধ্যয়ন | Firebase সেটআপ</title>
+<style>
+@font-face{font-family:bn;src:url(public/fonts/NotoSansBengali-Regular.ttf)}
+*{box-sizing:border-box}body{background:#f3f6f2;color:#193d37;font:17px/1.6 Arial,bn,sans-serif;margin:auto;padding:6vh 5vw;max-width:890px}main{padding:clamp(16px,4vw,38px);border:1px solid #d4e1db;border-radius:22px;background:white}h1,h2{line-height:1.35;margin:.4em 0}h2{font-size:21px}h1{font-size:clamp(26px,5vw,37px)}b,summary{color:#007359}p{margin:8px 0 20px}input,textarea{display:block;width:100%;font:15px/1.45 monospace;background:#f8fbf9;border:1px solid #9cb6ae;color:#193d37;padding:12px;border-radius:8px}label{font:bold 15px/2 Arial}fieldset{border:0;padding:12px 0 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}button{font:inherit;background:#086552;color:white;border:none;padding:12px 19px;border-radius:10px;cursor:pointer}summary{cursor:pointer}small{display:block;margin:10px 0}#msg{white-space:pre-line;color:#903407}hr{border:0;border-bottom:1px solid #d9e4df;margin:25px 0}code{font-size:.91em;overflow-wrap:anywhere}@media(max-width:600px){fieldset{grid-template-columns:1fr}}
+</style>
+<header><b>অধ্যয়ন &nbsp; / &nbsp; অফলাইন সেটআপ</b><h1>নিজের Firebase প্রজেক্ট জুড়ে দাও</h1><p>শুধু Web App-এর পাবলিক কনফিগ ব্যবহার করো। এই পেজে দেওয়া তথ্য ইন্টারনেটে পাঠানো হয় না।</p></header>
+<main>
+<h2>১. Web App-এর তথ্য বসাও</h2>
+<p>Firebase Console → Project settings → General → Your apps → Web app → SDK setup and configuration → Config। নিচে চারটি ঘর পূরণ করো অথবা কনফিগ পেস্ট করো।</p>
+<details><summary>একবারে পুরো firebaseConfig বসাতে এখানে চাপো</summary>
+<textarea id="paste" rows="6" spellcheck="false" placeholder="const firebaseConfig = { ... }"></textarea><small>শুধু ওয়েব কনফিগ। পাসওয়ার্ড, service account JSON বা private key দেবে না।</small><button id="parse">চারটি ঘর পূরণ করো</button></details>
+<fieldset>
+<label>projectId<input id="projectId" placeholder="my-study-123" autocomplete="off"></label>
+<label>apiKey<input id="apiKey" placeholder="AIza..." autocomplete="off"></label>
+<label>authDomain<input id="authDomain" placeholder="my-study-123.firebaseapp.com" autocomplete="off"></label>
+<label>appId<input id="appId" placeholder="1:123456789:web:..." autocomplete="off"></label>
+</fieldset>
+<h2>২. কনফিগ ফাইল বদলাও</h2><p>নিচের বোতামে চাপো। পাওয়া ফাইলটি <code>odhyayon</code> ফোল্ডারে রাখো। একই নামের আগের ফাইলটি বদলে দাও। ফাইলের নাম ঠিক <code>firebase-web.js</code> হতে হবে।</p>
+<button id="download">firebase-web.js নামাও</button><p id="msg" role="status"></p>
+<hr><h2>৩. Google লগইন চালু করো</h2>
+<p>এতে শুধু কনফিগ তৈরি হয়। Firebase Console-এ Google provider, Firestore Rules এবং Authorized domains সেট করতে হবে। বিস্তারিত README.md-তে পাবে। এই পদ্ধতিতে <code>npm run setup</code> আবার চালাতে হবে না।</p>
+<details><summary>বিকল্প পদ্ধতি • Vercel Environment Variables</summary><p>ফাইল পরিবর্তন না করলে <code>FIREBASE_WEB_CONFIG</code> নামে এই JSON মানটি Production-এ যোগ করে আবার Deploy করো।</p><button id="output">JSON দেখাও</button><textarea rows="6" id="result" readonly></textarea></details>
+</main>
+<script>
+const el=id=>document.getElementById(id), names=['projectId','apiKey','authDomain','appId']
+const tell=(t,ok=false)=>{el('msg').textContent=t;el('msg').style.color=ok?'#076650':'#903407'}
+el('parse').onclick=()=>{
+ const raw=el('paste').value
+ if(/private_key|service_account|client_email|BEGIN PRIVATE/i.test(raw)){el('paste').value='';return tell('শুধু ওয়েব অ্যাপের কনফিগ দাও।')}
+ const obj={}
+ for(const k of names){
+  const m=raw.match(new RegExp('(?:^|[,{\\s])["\']?'+k+'["\']?\\s*:\\s*["\']([^"\']+)["\']'))
+  if(!m)return tell(k+' পাওয়া যায়নি। উপরের ঘরগুলো নিজে পূরণ করো।')
+  obj[k]=m[1]
+ }
+ for(const k of names)el(k).value=obj[k]
+ el('paste').value='';el('result').value='';tell('চারটি ঘর পূরণ হয়েছে। মানগুলো মিলিয়ে নাও।',true)
+}
+function make(){
+ const obj=Object.fromEntries(names.map(k=>[k,el(k).value.trim()]))
+ const patterns={projectId:/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/,apiKey:/^AIza[\w-]{25,}$/,authDomain:/^[a-z0-9.-]+\.[a-z]+$/i,appId:/^1:\d+:web:[\da-f]+$/i}
+ for(const k of names)if(!patterns[k].test(obj[k])){tell(k+' সঠিক মনে হচ্ছে না। কোটেশন বা কমা ছাড়া হুবহু মানটি বসাও।');el(k).focus();return null}
+ return obj
+}
+el('download').onclick=()=>{
+ const obj=make();if(!obj)return
+ const url=URL.createObjectURL(new Blob(['export const firebaseConfig = '+JSON.stringify(obj,null,2)+'\n'],{type:'text/javascript'}))
+ const a=document.createElement('a');a.href=url;a.download='firebase-web.js';a.click();setTimeout(()=>URL.revokeObjectURL(url),15000)
+ tell('ফাইলটি Downloads থেকে নিয়ে odhyayon ফোল্ডারে আগের ফাইলের জায়গায় রাখো।',true)
+}
+el('output').onclick=()=>{const obj=make();el('result').value=obj?JSON.stringify(obj):'';if(obj){el('result').select();tell('JSON তৈরি হয়েছে।',true)}}
+for(const k of names)el(k).oninput=()=>{el('result').value='';tell('')}
+</script></html>

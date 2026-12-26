@@ -1,0 +1,27 @@
+অধ্যয়ন  |  BCS-preparation-001
+প্রজেক্ট আইডি  bcs-preparation-f3423
+
+ওয়েব কনফিগ বসানো আছে। নতুন Firebase প্রজেক্ট বানাতে হবে না। Firebase-Setup.html এবং npm run setup এড়িয়ে যাও।
+
+১। Firebase Console-এ Continue to console চাপো। নিচের কাজগুলো আগে করে থাকলে আবার করতে হবে না।
+
+• Authentication → Sign-in method → Google → Enable করে support email বেছে Save করো।
+• Firestore Database → Rules-এ এই ZIP-এর firestore.rules ফাইলের সব লেখা পেস্ট করে Publish করো। এটি অধ্যয়নের নিজস্ব ডেটাবেসের জন্য। অন্য সাইটের নিয়ম থাকলে সেগুলো মুছে ফেলবে না।
+• কম্পিউটারে লগইন পরীক্ষার জন্য Authentication → Settings → Authorized domains → Add domain থেকে localhost যোগ করো। পোর্ট বা http:// লিখবে না।
+
+২। কম্পিউটারে চালাও
+
+• ZIP Extract All করে odhyayon ফোল্ডার খোলো। Windows-এ Node.js 24 ইনস্টল করে START-WINDOWS.cmd চালাও। প্রথমবার ইন্টারনেট লাগবে। কালো উইন্ডো চালু রাখো। ব্রাউজার নিজে থেকে না খুললে টার্মিনালের Local লিংক খোলো।
+• বিকল্পভাবে package.json-এর ফোল্ডার থেকে CMD-তে একে একে চালাও।
+
+npm ci
+npm run check
+npm run dev
+
+• Google দিয়ে লগইন করে একটি টপিকে টিক দাও আর নোট লিখে “সেভ হয়েছে” দেখা পর্যন্ত অপেক্ষা করো। রিলোড করে মিলিয়ে দেখো। Demo.html পরীক্ষামূলক, সেখানে Google লগইন নেই।
+• auth/invalid-api-key এলে Firebase Console-এর Project settings → General → Your apps থেকে ওয়েব কনফিগ কপি করে Firebase-Setup.html দিয়ে firebase-web.js প্রতিস্থাপন করো।
+• অ্যাডমিন হতে ADMIN-GUIDE.txt-এর ৩ নম্বর ধাপ থেকে অনুসরণ করো।
+
+৩। সাইট প্রকাশ
+
+নিজের অ্যাকাউন্টে Vercel-এ প্রকাশ করতে README.md-এর ৬ নম্বর ধাপ দেখো। Production ডোমেইন Firebase Authorized domains-এ যোগ করো। লোকাল পরীক্ষা শেষে আর দরকার না থাকলে localhost সরিয়ে দাও। বন্ধুদের স্থায়ী সাইট লিংক পাঠাও। AI সংযোগ ঐচ্ছিক।
